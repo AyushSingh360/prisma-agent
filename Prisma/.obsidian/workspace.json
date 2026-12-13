@@ -4,17 +4,21 @@
     "type": "split",
     "children": [
       {
-        "id": "770c86da9189bfbe",
+        "id": "65774fbc3ab344a1",
         "type": "tabs",
         "children": [
           {
-            "id": "8f8662f52b090fb3",
+            "id": "95721e301db819a1",
             "type": "leaf",
             "state": {
-              "type": "graph",
-              "state": {},
-              "icon": "lucide-git-fork",
-              "title": "Graph view"
+              "type": "markdown",
+              "state": {
+                "file": "Untitled.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Untitled"
             }
           }
         ],
@@ -37,7 +41,7 @@
             "state": {
               "type": "search",
               "state": {
-                "query": "",
+                "query": "path:Untitled  ",
                 "matchingCase": false,
                 "explainSearch": false,
                 "collapseAll": false,
@@ -56,6 +60,19 @@
               "state": {},
               "icon": "lucide-bookmark",
               "title": "Bookmarks"
+            }
+          },
+          {
+            "id": "e31495b1e1d6e577",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
             }
           }
         ]
@@ -164,8 +181,10 @@
       "bases:Create new base": false
     }
   },
-  "active": "8f8662f52b090fb3",
+  "active": "95721e301db819a1",
   "lastOpenFiles": [
+    "Untitled.md",
+    "Untitled 1",
     "Welcome.md",
     "Untitled 1.canvas",
     "Untitled.canvas",

@@ -1,4 +1,4 @@
-from langchain.agents import create_agent
+﻿from langchain.agents import create_agent
 from langchain_openai import ChatOpenAI
 
 from config import TEMPERATURE, TOP_P, MAX_TOKENS, THINKING
@@ -14,6 +14,7 @@ def create_sub_agent(
     llm_kwargs = dict(
         model=model,
         api_key=api_key,
+        base_url=base_url,
         temperature=TEMPERATURE,
         top_p=TOP_P,
         max_tokens=MAX_TOKENS,
@@ -23,7 +24,10 @@ def create_sub_agent(
     llm = ChatOpenAI(**llm_kwargs)
 
     return create_agent(
-        llm=llm,
+        model=llm,
         tools=tools,
-        prompt=system_prompt,
+        system_prompt=system_prompt,
     )
+
+
+
