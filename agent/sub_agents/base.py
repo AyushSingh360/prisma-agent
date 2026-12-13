@@ -15,7 +15,6 @@ def create_sub_agent(
         model=model,
         api_key=api_key,
         base_url=base_url,
-        base_url=base_url,
         temperature=TEMPERATURE,
         top_p=TOP_P,
         max_tokens=MAX_TOKENS,
@@ -29,6 +28,7 @@ def create_sub_agent(
         tools=tools,
         system_prompt=system_prompt,
     )
+
 
 
 
