@@ -6,6 +6,8 @@ from unittest.mock import patch, MagicMock
 from agent.supervisor import (
     build_supervisor_graph,
     _extract_json,
+    _extract_tool_call,
+    _fallback_report,
     SUPERVISOR_PROMPT_TEMPLATE,
     AGENT_FACTORY,
 )
@@ -27,6 +29,31 @@ def test_extract_json_with_fence_and_lang():
 
 def test_extract_json_strips_whitespace():
     assert _extract_json('  {"x": 1}  ') == '{"x": 1}'
+
+
+def test_extract_tool_call_creates_search_subtask():
+    subtask = _extract_tool_call(
+        "<tool_call> <function=searcher> <parameter=path> . </tool_call>",
+        "make a project report",
+    )
+
+    assert subtask["agent_type"] == "searcher"
+    assert "make a project report" in subtask["description"]
+    assert subtask["status"] == "pending"
+
+
+def test_fallback_report_contains_agent_results():
+    report = _fallback_report([
+        {
+            "agent_type": "searcher",
+            "description": "inspect project",
+            "status": "completed",
+            "result": "Prisma is a multi-agent CLI.",
+        },
+    ])
+
+    assert "Prisma report" in report
+    assert "Prisma is a multi-agent CLI." in report
 
 
 def test_agent_factory_keys():

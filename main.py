@@ -122,8 +122,6 @@ def main():
                 if last_human is None:
                     continue
                 user_input = last_human.content
-                console.print()
-                console.print(render_user_message(user_input))
                 if state["messages"] and state["messages"][-1].type != "human":
                     state["messages"] = state["messages"][:-1]
                 if state["messages"] and state["messages"][-1].type == "human":
@@ -138,6 +136,10 @@ def main():
 
         try:
             t0 = time.time()
+
+            # Keep the conversation readable like a coding-agent transcript.
+            console.print()
+            console.print(render_user_message(user_input))
 
             # ── Run graph with animated spinner ──
             invoke_args = {
@@ -202,8 +204,6 @@ def main():
         except Exception as e:
             console.print()
             console.print(render_error(str(e)))
-            import traceback
-            traceback.print_exc()
 
     # ── Exit ──
     console.print()

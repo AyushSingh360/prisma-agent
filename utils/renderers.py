@@ -6,6 +6,7 @@ that the layout engine or main loop can display.
 """
 
 import os
+import re
 import subprocess
 from datetime import datetime
 
@@ -198,7 +199,7 @@ def render_user_message(text: str) -> Panel:
 
 def render_assistant_message(text: str, elapsed: float = 0) -> Panel:
     """Render an assistant response with Markdown rendering."""
-    body = Markdown(text)
+    body = Markdown(_clean_assistant_text(text))
     subtitle = None
     if elapsed > 0:
         subtitle = Text(f" {elapsed:.1f}s ", style=STYLES["dim"])
@@ -213,6 +214,16 @@ def render_assistant_message(text: str, elapsed: float = 0) -> Panel:
         box=PANEL_BOX,
         padding=(1, 2),
     )
+
+
+def _clean_assistant_text(text: str) -> str:
+    """Hide provider-specific tool-call markup from the user-facing reply."""
+    if not isinstance(text, str) or "<tool_call>" not in text:
+        return text
+
+    function_match = re.search(r"<function=([^>]+)>", text)
+    function_name = function_match.group(1).strip() if function_match else "a project tool"
+    return f"I'm inspecting the project with `{function_name}`."
 
 
 def render_streaming_chunk(partial_text: str, show_cursor: bool = True) -> Panel:

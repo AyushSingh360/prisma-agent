@@ -1,5 +1,7 @@
 import json
 import concurrent.futures
+import math
+import re
 from langgraph.graph import StateGraph, START, END
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
@@ -76,13 +78,55 @@ def _extract_json(text: str) -> str:
     return text.strip()
 
 
+def _extract_tool_call(text: str, user_request: str = "") -> dict | None:
+    """Convert provider-specific XML tool output into a normal subtask."""
+    if "<tool_call>" not in text:
+        return None
+
+    match = re.search(r"<function\s*=\s*([^>]+)>", text)
+    if not match:
+        return None
+
+    agent_type = match.group(1).strip().lower()
+    if agent_type not in AGENT_FACTORY and agent_type != "spawn":
+        agent_type = "spawn"
+
+    request = user_request.strip() or "Inspect the project and explain what it does."
+    return {
+        "agent_type": agent_type,
+        "description": f"Use the {agent_type} agent to fulfill this user request and provide a clear final report: {request}",
+        "status": "pending",
+        "result": None,
+        "relevant_files": [],
+    }
+
+
+def _fallback_report(subtasks: list[SubTask]) -> str:
+    """Build a useful report when the final model call is unavailable."""
+    sections = ["## Prisma report", ""]
+    for subtask in subtasks:
+        status = "completed" if subtask.get("status") == "completed" else "failed"
+        result = subtask.get("result") or "No result returned."
+        sections.append(f"### {subtask.get('agent_type', 'agent').title()} — {status}")
+        sections.append(result)
+        sections.append("")
+    return "\n".join(sections).strip()
+
+
 def build_supervisor_graph():
+    temperature = config.TEMPERATURE
+    if not math.isfinite(temperature) or temperature > 0.7:
+        temperature = 0.2
+    top_p = config.TOP_P
+    if not math.isfinite(top_p) or not 0 < top_p <= 1:
+        top_p = 0.9
+
     llm_kwargs = dict(
         model=config.SUPERVISOR_MODEL,
         api_key=config.API_KEY,
         base_url=config.BASE_URL,
-        temperature=config.TEMPERATURE,
-        top_p=config.TOP_P,
+        temperature=temperature,
+        top_p=top_p,
         max_tokens=config.MAX_TOKENS,
     )
     if config.THINKING:
@@ -118,6 +162,16 @@ def build_supervisor_graph():
 
         except (json.JSONDecodeError, KeyError, TypeError):
             pass
+
+        user_request = ""
+        for message in reversed(state.get("messages", [])):
+            if getattr(message, "type", "") == "human":
+                user_request = message.content
+                break
+
+        tool_subtask = _extract_tool_call(content, user_request)
+        if tool_subtask:
+            return {"subtasks": [tool_subtask]}
 
         return {"messages": [AIMessage(content=content)]}
 
@@ -179,12 +233,16 @@ def build_supervisor_graph():
 
         summary = "\n\n---\n\n".join(summary_parts)
 
-        synthesis_response = llm.invoke([
-            SystemMessage(content="You are a helpful coding assistant. Summarize the completed work clearly for the user."),
-            HumanMessage(content=f"Here are results from sub-agents:\n\n{summary}\n\nGive the user a clear summary of what was done."),
-        ])
+        try:
+            synthesis_response = llm.invoke([
+                SystemMessage(content="You are a helpful coding assistant. Summarize the completed work clearly for the user."),
+                HumanMessage(content=f"Here are results from sub-agents:\n\n{summary}\n\nGive the user a clear summary of what was done."),
+            ])
+            report = synthesis_response.content
+        except Exception:
+            report = _fallback_report(subtasks)
 
-        return {"messages": [AIMessage(content=synthesis_response.content)]}
+        return {"messages": [AIMessage(content=report)]}
 
     workflow = StateGraph(AgentState)
 
