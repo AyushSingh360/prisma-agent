@@ -8,6 +8,7 @@ from agent.supervisor import (
     _extract_json,
     _extract_tool_call,
     _fallback_report,
+    _uses_local_model,
     SUPERVISOR_PROMPT_TEMPLATE,
     AGENT_FACTORY,
 )
@@ -54,6 +55,11 @@ def test_fallback_report_contains_agent_results():
 
     assert "Prisma report" in report
     assert "Prisma is a multi-agent CLI." in report
+
+
+def test_local_model_detection():
+    with patch("agent.supervisor.config.SUPERVISOR_MODEL", "LFM3-1.7B-Q8_0.gguf"):
+        assert _uses_local_model()
 
 
 def test_agent_factory_keys():
@@ -225,7 +231,9 @@ def test_synthesize_generates_summary(mock_chat):
         "messages": [MagicMock(type="ai", content="wrote 5 tests")]
     }
 
-    with patch.dict("agent.supervisor.AGENT_FACTORY", {"tester": lambda: mock_agent}):
+    with patch.dict("agent.supervisor.AGENT_FACTORY", {"tester": lambda: mock_agent}), patch(
+        "agent.supervisor._uses_local_model", return_value=False
+    ):
         graph = build_supervisor_graph()
         result = graph.invoke({
             "messages": [],

@@ -107,10 +107,17 @@ def _fallback_report(subtasks: list[SubTask]) -> str:
     for subtask in subtasks:
         status = "completed" if subtask.get("status") == "completed" else "failed"
         result = subtask.get("result") or "No result returned."
-        sections.append(f"### {subtask.get('agent_type', 'agent').title()} — {status}")
+        sections.append(f"### {subtask.get('agent_type', 'agent').title()} - {status}")
         sections.append(result)
         sections.append("")
     return "\n".join(sections).strip()
+
+
+def _uses_local_model() -> bool:
+    """Return whether the configured backend is a local model server."""
+    model = str(config.SUPERVISOR_MODEL).lower()
+    base_url = str(config.BASE_URL).lower()
+    return ".gguf" in model or any(host in base_url for host in ("localhost", "127.0.0.1", "0.0.0.0"))
 
 
 def build_supervisor_graph():
@@ -232,6 +239,9 @@ def build_supervisor_graph():
             summary_parts.append(f"{header}\n\n{result_text}")
 
         summary = "\n\n---\n\n".join(summary_parts)
+
+        if _uses_local_model():
+            return {"messages": [AIMessage(content=_fallback_report(subtasks))]}
 
         try:
             synthesis_response = llm.invoke([
