@@ -126,7 +126,7 @@ def get_user_input(console_ref=None):
         prompt_text = HTML(
             f'<style fg="{COLORS["primary"]}" bold="true">{APP_NAME.lower()}</style>'
             f'<style fg="{COLORS["text_muted"]}"> [{MODE}]</style>'
-            f'<style fg="{COLORS["primary"]}"> ❯ </style>'
+            f'<style fg="{COLORS["primary"]}">❯ </style>'
         )
 
         text = _get_session(console_ref).prompt(prompt_text).strip()

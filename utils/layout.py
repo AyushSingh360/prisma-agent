@@ -102,10 +102,11 @@ class PrismaLayout:
         status = Text()
         status.append(f" {ICONS['assistant']} ", style=STYLES["accent_bold"])
         status.append(APP_NAME, style=STYLES["accent_bold"])
+        status.append(" Code", style=STYLES["header_dim"])
         status.append(f" {ICONS['dot']} ", style=STYLES["dim"])
         status.append(self._model_name, style=STYLES["header_model"])
         status.append(f" {ICONS['dot']} ", style=STYLES["dim"])
-        status.append(mode.upper(), style=STYLES["accent"])
+        status.append(mode.upper(), style=STYLES["accent_bold"])
 
         if pending_request:
             status.append(f" {ICONS['dot']} ", style=STYLES["dim"])

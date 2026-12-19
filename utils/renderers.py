@@ -508,7 +508,7 @@ def render_welcome(model_name: str = "") -> Panel:
 
     subtitle = Text(justify="center")
     subtitle.append("\n")
-    subtitle.append("Multi-Agent Coding Assistant", style=STYLES["dim"])
+    subtitle.append("AI coding assistant for your terminal", style=STYLES["dim"])
     subtitle.append("\n\n")
     if model_name:
         subtitle.append(f"Model: {model_name}", style=STYLES["header_model"])
